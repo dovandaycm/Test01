@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tra cứu Tồn Kho ĐVD</title>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style>
+    :root { --primary: #4f46e5; --bg: #f3f4f6; --card: #ffffff; --text: #111827; --muted: #6b7280; --border: #e5e7eb; --danger-bg: #fef2f2; --danger-text: #991b1b; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+    .container { max-width: 720px; margin: 0 auto; }
+    header { background: var(--card); border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); margin-bottom: 12px; }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .logo { width: 38px; height: 38px; background: var(--primary); color: #fff; font-weight: 800; font-size: 15px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+    .brand-info h1 { font-size: 18px; font-weight: 700; }
+    .update-badge { font-size: 12px; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+    .card { background: var(--card); border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+    .top-camera-zone { margin-bottom: 14px; }
+    .scanner-panel { display: none; padding: 10px 12px; border: 1px solid #c7d2fe; background: #f8fafc; border-radius: 12px; }
+    .scanner-panel.open { display: block; }
+    .scanner-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #3730a3; }
+    .scanner-controls { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .btn-close-cam { background: #f3f4f6; color: #3730a3; border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .hidden { display: none !important; }
+    #barcodeReader { width: 100%; max-width: 520px; max-height: 36vh; margin: 0 auto; border-radius: 10px; overflow: hidden; background: #000; }
+    #barcodeReader video { max-height: 36vh !important; object-fit: cover; }
+    .scanner-status { margin-top: 6px; font-size: 12px; color: var(--muted); text-align: center; }
+    .search-box-inner { position: relative; display: flex; align-items: center; }
+    .search-input { width: 100%; padding: 12px 86px 12px 14px; font-size: 16px; border: 2px solid var(--primary); border-radius: 10px; outline: none; font-weight: 600; background: #fff; }
+    .search-input:focus { box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
+    .input-actions-right { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 4px; }
+    .btn-icon-action { background: transparent; border: none; font-size: 19px; cursor: pointer; padding: 6px 8px; border-radius: 8px; color: var(--primary); }
+    .btn-icon-action:hover, .btn-icon-action.active { background: #eef2ff; }
+    .history-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .history-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+    .chip { background: #eef2ff; color: var(--primary); border: 1px solid #c7d2fe; padding: 4px 11px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .chip:hover { background: var(--primary); color: #fff; }
+    .btn-clear { margin-left: auto; background: #f3f4f6; border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .result-box { margin-top: 14px; border-radius: 12px; padding: 14px 16px; display: none; }
+    .result-found { background: #f8fafc; border: 2px solid #cbd5e1; display: block; }
+    .result-not-found { background: var(--danger-bg); border: 1px solid #fecaca; color: var(--danger-text); display: block; }
+    .result-sku { font-size: 13px; font-weight: 700; color: var(--primary); }
+    .result-name { font-size: 19px; font-weight: 800; margin: 4px 0 12px 0; }
+    .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+    .info-tile { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .info-tile-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .info-tile-value { font-size: 17px; font-weight: 800; margin-top: 3px; word-break: break-all; }
+    .stock-ok { color: #059669; } .stock-zero { color: #dc2626; } .loc-value { color: #1d4ed8; }
+    .footer-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-left"><div class="logo">Lee</div><div class="brand-info"><h1>Tra cứu Tồn Kho ĐVD</h1></div></div>
+      <div class="update-badge">Cập nhật: 15:39 - 18/12/2026</div>
+    </header>
+    <section class="card">
+      <div class="top-camera-zone">
+        <div id="scannerPanel" class="scanner-panel"><div class="scanner-header"><span>⚡ Quét mã ngang &amp; dọc / mã nhỏ</span><div class="scanner-controls"><button type="button" id="btnZoomStaff" class="btn-close-cam hidden" onclick="cycleStaffZoom()">🔍 2x</button><button type="button" id="btnTorchStaff" class="btn-close-cam hidden" onclick="toggleStaffTorch()">🔦 Đèn</button><button type="button" id="btnToggleCamStaff" class="btn-close-cam" onclick="toggleScan()">Tắt camera</button></div></div><div id="barcodeReader"></div><div id="scannerStatus" class="scanner-status">Bấm logo 📷 để mở camera quét mã.</div></div>
+      </div>
+      <div class="bottom-search-zone">
+        <div class="search-box-inner">
+          <input type="text" id="skuSearchInput" class="search-input" inputmode="numeric" placeholder="Nhập mã SKU hoặc mã vạch UPC..." onkeydown="if(event.key === 'Enter') searchSku()" />
+          <div class="input-actions-right">
+            <button type="button" id="btnIconCamStaff" class="btn-icon-action" onclick="toggleScan()" title="Bấm để mở camera quét mã">📷</button>
+            <button type="button" class="btn-icon-action" onclick="searchSku()" title="Tra cứu">🔍</button>
+          </div>
+        </div>
+        <div class="history-bar">
+          <span class="history-label">🕒 Lịch sử:</span>
+          <div id="historyList" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+          <button type="button" class="btn-clear" id="btnClearHistory" onclick="clearHistory()" style="display:none;">🗑️</button>
+        </div>
+        <div id="searchResult" class="result-box"></div>
+      </div>
+    </section>
+    <div class="footer-note">Tổng dữ liệu: <b>4</b> dòng</div>
+  </div>
+  <script>
+    const ITEMS = [{"vendor":"19173","sku":"1234567","name":"B.Snack kt LAY'S Suon Bra.90g","unit":"C12","upc":"18936079121010","stock":3},{"vendor":"19173","sku":"3333333","name":"B.Snack kt LAY'S Suon Bra.90g","unit":"C13","upc":"8936079121013","stock":2},{"vendor":"12583","sku":"5555555","name":"(3472530)S-TU M.JOY.soco24x300","unit":"C14","upc":"2000134740832","stock":5},{"vendor":"13331","sku":"3109678","name":"(S.nh)Dau hao DAENG ttinh750ml","unit":"C15","upc":"2000134740833","stock":6}];
+    const HISTORY_KEY = "ton_kho_dvd_staff_history_v1";
+    let searchHistory = [];
+    let scannerInstance = null; let scanning = false; let handlingScan = false; let torchOn = false; let curZoom = 1; let maxZoom = 1; let detTimer = null;
+    try { searchHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (e) { searchHistory = []; }
+    function escapeHtml(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
+    function setStaffScannerStatus(msg) { const el = document.getElementById("scannerStatus"); if (el) el.textContent = msg; }
+    function isStaffSecureContext() { return Boolean(window.isSecureContext) || location.hostname === "localhost" || location.hostname === "127.0.0.1"; }
+    function updateStaffCamUi(openState) {
+      const b1 = document.getElementById("btnToggleCamStaff");
+      const b2 = document.getElementById("btnIconCamStaff");
+      if (b1) b1.textContent = openState ? "Tắt camera" : "Bật camera";
+      if (b2) b2.classList.toggle("active", Boolean(openState));
+    }
+    function formatStaffCameraErr(err) {
+      const raw = err && err.message ? String(err.message) : String(err || "Unknown error");
+      if (!isStaffSecureContext()) return "Trình duyệt chặn camera khi mở qua file:/// hoặc HTTP không bảo mật. Hãy mở trang qua liên kết HTTPS.";
+      if (/NotFoundError|Requested device not found|DevicesNotFoundError/i.test(raw)) return "Không tìm thấy camera (Requested device not found). Hãy kiểm tra quyền Camera trình duyệt hoặc mở qua HTTPS.";
+      if (/NotAllowedError|PermissionDeniedError/i.test(raw)) return "Quyền camera bị từ chối. Hãy bật quyền Camera trong cài đặt trình duyệt.";
+      return "Không mở được camera: " + raw;
+    }
+    function getStaffFastConfig() {
+      return {
+        fps: 30,
+        disableFlip: false,
+        videoConstraints: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 }, focusMode: { ideal: "continuous" } },
+        formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8, Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E, Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.CODE_39, Html5QrcodeSupportedFormats.CODE_93, Html5QrcodeSupportedFormats.ITF, Html5QrcodeSupportedFormats.QR_CODE]
+      };
+    }
+    function stopStaffNativeLoop() { if (detTimer) { clearInterval(detTimer); detTimer = null; } }
+    function startStaffNativeLoop(onOk) {
+      stopStaffNativeLoop();
+      if (typeof window.BarcodeDetector !== "function") return;
+      let det = null;
+      try { det = new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "code_93", "itf", "qr_code"] }); } catch (e) { return; }
+      let busy = false;
+      detTimer = setInterval(async () => {
+        if (!scanning || handlingScan || busy) return;
+        const v = document.querySelector("#barcodeReader video");
+        if (!v || v.readyState < 2) return;
+        busy = true;
+        try { const list = await det.detect(v); if (list && list.length > 0) { const code = String(list[0].rawValue || "").trim(); if (code) await onOk(code); } } catch (e) {} finally { busy = false; }
+      }, 120);
+    }
+    async function applyStaffZoom(z) {
+      if (!scannerInstance || !scannerInstance.applyVideoConstraints) return false;
+      try { await scannerInstance.applyVideoConstraints({ advanced: [{ zoom: z }] }); curZoom = z; const bz = document.getElementById("btnZoomStaff"); if (bz) bz.textContent = "🔍 " + Number(curZoom).toFixed(1).replace(/\.0$/, "") + "x"; return true; } catch (e) { return false; }
+    }
+    async function cycleStaffZoom() {
+      if (!scanning || maxZoom <= 1) return;
+      const lv = [1, 2, 3].filter((x) => x <= maxZoom + 0.05);
+      if (lv.length <= 1) return;
+      const idx = lv.findIndex((x) => Math.abs(x - curZoom) < 0.25);
+      await applyStaffZoom(lv[(idx + 1) % lv.length]);
+    }
+    async function enhanceStaffTrack() {
+      const btn = document.getElementById("btnTorchStaff");
+      const bz = document.getElementById("btnZoomStaff");
+      if (btn) btn.classList.add("hidden"); if (bz) bz.classList.add("hidden"); torchOn = false; curZoom = 1; maxZoom = 1;
+      if (!scannerInstance) return;
+      try {
+        const caps = scannerInstance.getRunningTrackCapabilities ? scannerInstance.getRunningTrackCapabilities() : null;
+        if (caps) {
+          if (Array.isArray(caps.focusMode) && caps.focusMode.includes("continuous") && scannerInstance.applyVideoConstraints) { try { await scannerInstance.applyVideoConstraints({ advanced: [{ focusMode: "continuous" }] }); } catch (e) {} }
+          if (caps.zoom && typeof caps.zoom.max === "number" && caps.zoom.max > 1.2) { maxZoom = caps.zoom.max; const ok = await applyStaffZoom(Math.min(2, Number(maxZoom.toFixed(1)))); if (ok && bz) bz.classList.remove("hidden"); }
+          if (caps.torch && btn) { btn.classList.remove("hidden"); btn.textContent = "🔦 Đèn"; }
+        }
+      } catch (e) {}
+    }
+    async function toggleStaffTorch() {
+      if (!scannerInstance || !scanning || !scannerInstance.applyVideoConstraints) return;
+      try { torchOn = !torchOn; await scannerInstance.applyVideoConstraints({ advanced: [{ torch: torchOn }] }); const b = document.getElementById("btnTorchStaff"); if (b) b.textContent = torchOn ? "💡 Tắt đèn" : "🔦 Đèn"; } catch (e) { torchOn = false; }
+    }
+    async function closeScan() {
+      stopStaffNativeLoop(); handlingScan = false;
+      const panel = document.getElementById("scannerPanel");
+      const b = document.getElementById("btnTorchStaff"); const bz = document.getElementById("btnZoomStaff"); if (b) b.classList.add("hidden"); if (bz) bz.classList.add("hidden"); torchOn = false; curZoom = 1;
+      if (scannerInstance && scanning) { try { await scannerInstance.stop(); } catch (e) {} }
+      scanning = false; if (panel) panel.classList.remove("open"); updateStaffCamUi(false);
+    }
+    async function openScan() {
+      const panel = document.getElementById("scannerPanel"); handlingScan = false;
+      if (typeof Html5Qrcode === "undefined") { if (panel) panel.classList.add("open"); updateStaffCamUi(true); setStaffScannerStatus("Không tải được thư viện quét mã."); return; }
+      if (panel) panel.classList.add("open"); updateStaffCamUi(true);
+      if (!isStaffSecureContext()) { setStaffScannerStatus(formatStaffCameraErr(new Error("InsecureContext"))); return; }
+      setStaffScannerStatus("Đang mở camera quét mã...");
+      try {
+        if (!scannerInstance) scannerInstance = new Html5Qrcode("barcodeReader", { useBarCodeDetectorIfSupported: true, verbose: false });
+        if (scanning) { stopStaffNativeLoop(); try { await scannerInstance.stop(); } catch (e) {} scanning = false; }
+        const cfg = getStaffFastConfig();
+        const onOk = async (text) => {
+          if (handlingScan) return;
+          const val = String(text || "").trim();
+          if (!val) return;
+          handlingScan = true; stopStaffNativeLoop();
+          if (navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} }
+          document.getElementById("skuSearchInput").value = val;
+          searchSku(val);
+          await closeScan();
+        };
+        try {
+          await scannerInstance.start({ facingMode: { exact: "environment" } }, cfg, onOk, () => {});
+          scanning = true; await enhanceStaffTrack(); startStaffNativeLoop(onOk); setStaffScannerStatus("⚡ Đưa mã vào khung (ngang/dọc đều được) • Zoom " + curZoom + "x — Quét xong tự tắt");
+        } catch (e1) {
+          try {
+            await scannerInstance.start({ facingMode: "environment" }, cfg, onOk, () => {});
+            scanning = true; await enhanceStaffTrack(); startStaffNativeLoop(onOk); setStaffScannerStatus("⚡ Đưa mã vào khung (ngang/dọc đều được) • Zoom " + curZoom + "x — Quét xong tự tắt");
+          } catch (e2) {
+            const devices = await Html5Qrcode.getCameras();
+            if (!devices || devices.length === 0) throw new Error("Requested device not found");
+            const backCam = devices.find((d) => /back|rear|environment|sau|0/i.test(d.label || "")) || devices[devices.length - 1];
+            await scannerInstance.start(backCam.id, cfg, onOk, () => {});
+            scanning = true; await enhanceStaffTrack(); startStaffNativeLoop(onOk); setStaffScannerStatus("⚡ " + (backCam.label || "Camera") + " • Zoom " + curZoom + "x — Quét xong tự tắt");
+          }
+        }
+      } catch (err) {
+        scanning = false; handlingScan = false; stopStaffNativeLoop();
+        setStaffScannerStatus(formatStaffCameraErr(err));
+      }
+    }
+    async function toggleScan() {
+      const panel = document.getElementById("scannerPanel");
+      if (scanning || (panel && panel.classList.contains("open"))) { await closeScan(); } else { await openScan(); }
+    }
+    function searchSku(forcedCode) {
+      if (forcedCode === undefined) forcedCode = null;
+      const input = document.getElementById("skuSearchInput");
+      const code = String(forcedCode !== null ? forcedCode : input.value).trim();
+      const resultBox = document.getElementById("searchResult");
+      if (!code) { resultBox.className = "result-box result-not-found"; resultBox.innerHTML = "<strong>⚠️ Vui lòng nhập mã SKU hoặc mã vạch UPC</strong>."; return; }
+      addHistory(code);
+      const lower = code.toLowerCase();
+      const lowerNoZero = lower.replace(/^0+/, "");
+      const found = ITEMS.find(function(i) { return String(i.sku || "").trim().toLowerCase() === lower; }) || ITEMS.find(function(i) { const u = String(i.upc || "").trim().toLowerCase(); if (!u) return false; if (u === lower) return true; const uNoZero = u.replace(/^0+/, ""); return lowerNoZero !== "" && uNoZero === lowerNoZero; });
+      if (found) {
+        const rawStock = Number(found.stock);
+        const stockNum = Number.isFinite(rawStock) ? rawStock : 0;
+        const stockClass = stockNum > 0 ? "stock-ok" : "stock-zero";
+        let stockLabel = stockNum.toLocaleString("vi-VN");
+        if (stockNum > 0) stockLabel += " (Còn hàng)"; else if (stockNum < 0) stockLabel += " (Tồn âm)"; else stockLabel += " (Hết hàng)";
+        resultBox.className = "result-box result-found";
+        resultBox.innerHTML = '<div class="result-sku">SKU: ' + escapeHtml(found.sku) + (found.upc ? " • UPC: " + escapeHtml(found.upc) : "") + '</div><div class="result-name">' + escapeHtml(found.name) + '</div><div class="result-grid"><div class="info-tile"><div class="info-tile-label">SL Tồn</div><div class="info-tile-value ' + stockClass + '">' + stockLabel + '</div></div><div class="info-tile"><div class="info-tile-label">ĐVM</div><div class="info-tile-value loc-value">' + escapeHtml(found.unit || "-") + '</div></div><div class="info-tile"><div class="info-tile-label">VENDOR</div><div class="info-tile-value">' + escapeHtml(found.vendor || "-") + '</div></div><div class="info-tile"><div class="info-tile-label">UPC</div><div class="info-tile-value" style="font-size:15px;">' + escapeHtml(found.upc || "-") + '</div></div></div>';
+      } else {
+        resultBox.className = "result-box result-not-found";
+        resultBox.innerHTML = '<strong>Không tìm thấy "' + escapeHtml(code) + '"</strong>';
+      }
+      if (forcedCode === null) input.value = "";
+    }
+    function addHistory(code) {
+      searchHistory = searchHistory.filter(function(item) { return item !== code; });
+      searchHistory.unshift(code);
+      if (searchHistory.length > 5) searchHistory = searchHistory.slice(0, 5);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(searchHistory));
+      renderHistory();
+    }
+    function renderHistory() {
+      const container = document.getElementById("historyList");
+      const btnClear = document.getElementById("btnClearHistory");
+      if (searchHistory.length === 0) { container.innerHTML = '<span style="font-size:13px; color:#9ca3af;">Chưa có</span>'; btnClear.style.display = "none"; return; }
+      btnClear.style.display = "inline-flex";
+      container.innerHTML = searchHistory.map(function(code) { return '<button type="button" class="chip" onclick="searchSku(\'' + escapeHtml(code) + '\')">' + escapeHtml(code) + '</button>'; }).join("");
+    }
+    function clearHistory() { searchHistory = []; localStorage.removeItem(HISTORY_KEY); renderHistory(); }
+    renderHistory();
+    updateStaffCamUi(false);
+  </script>
+</body>
+</html>
