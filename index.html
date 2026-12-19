@@ -40,13 +40,15 @@
     .result-box { margin-top: 14px; border-radius: 12px; padding: 14px 16px; display: none; }
     .result-found { background: #f8fafc; border: 2px solid #cbd5e1; display: block; }
     .result-not-found { background: var(--danger-bg); border: 1px solid #fecaca; color: var(--danger-text); display: block; }
-    .result-sku { font-size: 13px; font-weight: 700; color: var(--primary); }
+    .result-sku { font-size: 13px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
     .result-name { font-size: 19px; font-weight: 800; margin: 4px 0 12px 0; }
-    .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
-    .info-tile { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .result-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+    .info-tile { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; text-align: center; }
+    .info-tile.top-row { grid-column: span 2; }
+    .info-tile.bottom-row { grid-column: span 3; }
     .info-tile-label { font-size: 12px; color: var(--muted); font-weight: 600; }
     .info-tile-value { font-size: 17px; font-weight: 800; margin-top: 3px; word-break: break-all; }
-    .stock-ok { color: #059669; } .stock-zero { color: #dc2626; } .loc-value { color: #1d4ed8; }
+    .stock-ok { color: #059669; } .stock-zero { color: #dc2626; } .loc-value { color: #1d4ed8; } .price-value { color: #b45309; font-size: 17px; } .promo-value { color: #be185d; font-size: 21px; }
     .footer-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
   </style>
 </head>
@@ -54,7 +56,7 @@
   <div class="container">
     <header>
       <div class="header-left"><div class="logo">Lee</div><div class="brand-info"><h1>Tra cứu Tồn Kho ĐVD</h1></div></div>
-      <div class="update-badge">Cập nhật: 15:39 - 18/12/2026</div>
+      <div class="update-badge">Cập nhật: 08:42 - 19/12/2026</div>
     </header>
     <section class="card">
       <div class="top-camera-zone">
@@ -76,15 +78,17 @@
         <div id="searchResult" class="result-box"></div>
       </div>
     </section>
-    <div class="footer-note">Tổng dữ liệu: <b>4</b> dòng</div>
+    <div class="footer-note">Tổng dữ liệu: <b>5</b> dòng</div>
   </div>
   <script>
-    const ITEMS = [{"vendor":"19173","sku":"1234567","name":"B.Snack kt LAY'S Suon Bra.90g","unit":"C12","upc":"18936079121010","stock":3},{"vendor":"19173","sku":"3333333","name":"B.Snack kt LAY'S Suon Bra.90g","unit":"C13","upc":"8936079121013","stock":2},{"vendor":"12583","sku":"5555555","name":"(3472530)S-TU M.JOY.soco24x300","unit":"C14","upc":"2000134740832","stock":5},{"vendor":"13331","sku":"3109678","name":"(S.nh)Dau hao DAENG ttinh750ml","unit":"C15","upc":"2000134740833","stock":6}];
+    const ITEMS = [{"vendor":"12345","sku":"3456789","name":"Khăn giấy","unit":"C12","upc":"9876543210","stock":3,"price":25000,"promo":"100.000 đ"},{"vendor":"19173","sku":"1234567","name":"B.Snack kt LAY'S Suon Bra.90g","unit":"C12","upc":"18936079121010","stock":3,"price":25000,"promo":""},{"vendor":"19173","sku":"3333333","name":"B.Snack kt LAY'S Suon Bra.90g","unit":"C13","upc":"8936079121013","stock":2,"price":25000,"promo":"Giảm 10%"},{"vendor":"12583","sku":"5555555","name":"(3472530)S-TU M.JOY.soco24x300","unit":"C14","upc":"2000134740832","stock":5,"price":18500,"promo":"Mua 2 tặng 1"},{"vendor":"13331","sku":"3109678","name":"(S.nh)Dau hao DAENG ttinh750ml","unit":"C15","upc":"2000134740833","stock":6,"price":42000,"promo":""}];
     const HISTORY_KEY = "ton_kho_dvd_staff_history_v1";
     let searchHistory = [];
     let scannerInstance = null; let scanning = false; let handlingScan = false; let torchOn = false; let curZoom = 1; let maxZoom = 1; let detTimer = null;
     try { searchHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (e) { searchHistory = []; }
     function escapeHtml(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
+    function formatPrice(val) { if (val === null || val === undefined || val === "") return "-"; const num = Number(val); if (!Number.isFinite(num) || num === 0) return "-"; return num.toLocaleString("vi-VN") + " đ"; }
+    function formatPromo(val) { if (val === null || val === undefined) return "-"; const str = String(val).trim(); if (!str || str === "-") return "-"; if (/[đd%]/i.test(str)) return escapeHtml(str); const cleaned = str.replace(/\./g, "").replace(/,/g, ""); if (/^\d+$/.test(cleaned)) { const num = Number(cleaned); if (num === 0) return "-"; return num.toLocaleString("vi-VN") + " đ"; } return escapeHtml(str) + " đ"; }
     function setStaffScannerStatus(msg) { const el = document.getElementById("scannerStatus"); if (el) el.textContent = msg; }
     function isStaffSecureContext() { return Boolean(window.isSecureContext) || location.hostname === "localhost" || location.hostname === "127.0.0.1"; }
     function updateStaffCamUi(openState) {
@@ -217,10 +221,9 @@
         const rawStock = Number(found.stock);
         const stockNum = Number.isFinite(rawStock) ? rawStock : 0;
         const stockClass = stockNum > 0 ? "stock-ok" : "stock-zero";
-        let stockLabel = stockNum.toLocaleString("vi-VN");
-        if (stockNum > 0) stockLabel += " (Còn hàng)"; else if (stockNum < 0) stockLabel += " (Tồn âm)"; else stockLabel += " (Hết hàng)";
+        const stockLabel = stockNum.toLocaleString("vi-VN");
         resultBox.className = "result-box result-found";
-        resultBox.innerHTML = '<div class="result-sku">SKU: ' + escapeHtml(found.sku) + (found.upc ? " • UPC: " + escapeHtml(found.upc) : "") + '</div><div class="result-name">' + escapeHtml(found.name) + '</div><div class="result-grid"><div class="info-tile"><div class="info-tile-label">SL Tồn</div><div class="info-tile-value ' + stockClass + '">' + stockLabel + '</div></div><div class="info-tile"><div class="info-tile-label">ĐVM</div><div class="info-tile-value loc-value">' + escapeHtml(found.unit || "-") + '</div></div><div class="info-tile"><div class="info-tile-label">VENDOR</div><div class="info-tile-value">' + escapeHtml(found.vendor || "-") + '</div></div><div class="info-tile"><div class="info-tile-label">UPC</div><div class="info-tile-value" style="font-size:15px;">' + escapeHtml(found.upc || "-") + '</div></div></div>';
+        resultBox.innerHTML = '<div class="result-sku"><span>SKU: ' + escapeHtml(found.sku) + '</span>' + (found.upc ? '<span>UPC: ' + escapeHtml(found.upc) + '</span>' : '') + '</div><div class="result-name">' + escapeHtml(found.name) + '</div><div class="result-grid"><div class="info-tile top-row"><div class="info-tile-label">Tồn</div><div class="info-tile-value ' + stockClass + '">' + stockLabel + '</div></div><div class="info-tile top-row"><div class="info-tile-label">Thùng</div><div class="info-tile-value loc-value">' + escapeHtml(found.unit || "-") + '</div></div><div class="info-tile top-row"><div class="info-tile-label">VENDOR</div><div class="info-tile-value">' + escapeHtml(found.vendor || "-") + '</div></div><div class="info-tile bottom-row"><div class="info-tile-label">Giá bán</div><div class="info-tile-value price-value">' + formatPrice(found.price) + '</div></div><div class="info-tile bottom-row"><div class="info-tile-label">Khuyến mãi</div><div class="info-tile-value promo-value">' + formatPromo(found.promo) + '</div></div></div>';
       } else {
         resultBox.className = "result-box result-not-found";
         resultBox.innerHTML = '<strong>Không tìm thấy "' + escapeHtml(code) + '"</strong>';
