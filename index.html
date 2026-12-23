@@ -45,9 +45,13 @@
     .result-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
     .info-tile { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; text-align: center; }
     .info-tile.top-row { grid-column: span 2; }
-    .info-tile.bottom-row { grid-column: span 3; }
+    .result-bottom-row { grid-column: 1 / -1; display: flex; gap: 10px; }
+    .info-tile.price-tile { flex: 0 0 auto; padding: 10px 18px; white-space: nowrap; }
+    .info-tile.promo-tile { flex: 1; min-width: 0; }
     .info-tile-label { font-size: 12px; color: var(--muted); font-weight: 600; }
     .info-tile-value { font-size: 17px; font-weight: 800; margin-top: 3px; word-break: break-all; }
+    .promo-tile .info-tile-value { word-break: normal; }
+    @media (max-width: 520px) { .result-bottom-row { flex-direction: column; } .info-tile.price-tile { width: 100%; } }
     .stock-ok { color: #059669; } .stock-zero { color: #dc2626; } .loc-value { color: #1d4ed8; } .price-value { color: #b45309; font-size: 17px; } .promo-value { color: #be185d; font-size: 21px; }
     .footer-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
   </style>
@@ -56,7 +60,7 @@
   <div class="container">
     <header>
       <div class="header-left"><div class="logo">Lee</div><div class="brand-info"><h1>Tra cứu Tồn Kho ĐVD</h1></div></div>
-      <div class="update-badge">Cập nhật: 09:22 - 23/12/2026</div>
+      <div class="update-badge">Cập nhật: 09:30 - 23/12/2026</div>
     </header>
     <section class="card">
       <div class="top-camera-zone">
@@ -225,7 +229,7 @@
         const stockLabel = stockNum.toLocaleString("vi-VN");
         const promoLabel = getPromoLabel(found.promo, found.promoDate);
         resultBox.className = "result-box result-found";
-        resultBox.innerHTML = '<div class="result-sku"><span>SKU: ' + escapeHtml(found.sku) + '</span>' + (found.upc ? '<span>UPC: ' + escapeHtml(found.upc) + '</span>' : '') + '</div><div class="result-name">' + escapeHtml(found.name) + '</div><div class="result-grid"><div class="info-tile top-row"><div class="info-tile-label">Tồn</div><div class="info-tile-value ' + stockClass + '">' + stockLabel + '</div></div><div class="info-tile top-row"><div class="info-tile-label">Thùng</div><div class="info-tile-value loc-value">' + escapeHtml(found.unit || "-") + '</div></div><div class="info-tile top-row"><div class="info-tile-label">VENDOR</div><div class="info-tile-value">' + escapeHtml(found.vendor || "-") + '</div></div><div class="info-tile bottom-row"><div class="info-tile-label">Giá bán</div><div class="info-tile-value price-value">' + formatPrice(found.price) + '</div></div><div class="info-tile bottom-row"><div class="info-tile-label">' + promoLabel + '</div><div class="info-tile-value promo-value">' + formatPromo(found.promo) + '</div></div></div>';
+        resultBox.innerHTML = '<div class="result-sku"><span>SKU: ' + escapeHtml(found.sku) + '</span>' + (found.upc ? '<span>UPC: ' + escapeHtml(found.upc) + '</span>' : '') + '</div><div class="result-name">' + escapeHtml(found.name) + '</div><div class="result-grid"><div class="info-tile top-row"><div class="info-tile-label">Tồn</div><div class="info-tile-value ' + stockClass + '">' + stockLabel + '</div></div><div class="info-tile top-row"><div class="info-tile-label">Thùng</div><div class="info-tile-value loc-value">' + escapeHtml(found.unit || "-") + '</div></div><div class="info-tile top-row"><div class="info-tile-label">VENDOR</div><div class="info-tile-value">' + escapeHtml(found.vendor || "-") + '</div></div><div class="result-bottom-row"><div class="info-tile price-tile"><div class="info-tile-label">Giá bán</div><div class="info-tile-value price-value">' + formatPrice(found.price) + '</div></div><div class="info-tile promo-tile"><div class="info-tile-label">' + promoLabel + '</div><div class="info-tile-value promo-value">' + formatPromo(found.promo) + '</div></div></div></div>';
       } else {
         resultBox.className = "result-box result-not-found";
         resultBox.innerHTML = '<strong>Không tìm thấy "' + escapeHtml(code) + '"</strong>';
